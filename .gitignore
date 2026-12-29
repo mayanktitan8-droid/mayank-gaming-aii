@@ -1,0 +1,5 @@
+node_modules/
+android-app/.gradle/
+android-app/build-cli/
+android-app/app/build/
+.DS_Store

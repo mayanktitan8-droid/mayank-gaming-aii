@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Apex Horizon: Open World 3D Racing</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏎️</text></svg>" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <!-- MAIN MENU -->
+  <div id="main-menu">
+    <div class="menu-header">
+      <div>
+        <div class="brand-title">APEX HORIZON 3D</div>
+        <div class="brand-sub">Open World Mobile Racing • Offline</div>
+      </div>
+      <div class="credits-pill glass">
+        <span>CR</span>
+        <span id="menu-credits">150,000</span>
+      </div>
+    </div>
+
+    <div class="menu-body">
+      <div>
+        <div class="mode-grid">
+          <button class="mode-btn primary" data-mode="freedrive">
+            <h3>FREE DRIVE</h3>
+            <p>City, Bridges, Village & Mountains</p>
+          </button>
+          <button class="mode-btn" data-mode="race">
+            <h3>CIRCUIT RACE</h3>
+            <p>4 Cars • 2 Laps • Bridge Sprint</p>
+          </button>
+          <button class="mode-btn" data-mode="drift">
+            <h3>DRIFT ARENA</h3>
+            <p>90s Combo Challenge</p>
+          </button>
+          <button class="mode-btn" data-mode="timetrial">
+            <h3>TIME TRIAL</h3>
+            <p>Beat the Clock</p>
+          </button>
+        </div>
+        <div class="menu-actions">
+          <button id="btn-open-garage" class="btn btn-accent">GARAGE &amp; CUSTOMIZE (24 CARS)</button>
+          <button id="btn-open-settings" class="btn">SETTINGS</button>
+        </div>
+      </div>
+
+      <div class="car-badge-card glass">
+        <div class="cat" id="menu-car-cat">SPORTS</div>
+        <h2 id="menu-car-name">Apex GT-86</h2>
+        <div class="stat-mini"><span>Top Speed</span><span id="menu-car-speed">235 km/h</span></div>
+        <div class="stat-mini"><span>Drive</span><span id="menu-car-drive">RWD</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GARAGE & CUSTOMIZATION -->
+  <div id="garage-ui" class="hidden">
+    <div class="garage-top">
+      <button id="btn-garage-back" class="btn">← BACK</button>
+      <div class="cat-tabs">
+        <button class="tab-btn active" data-cat="All">All (24)</button>
+        <button class="tab-btn" data-cat="Sports">Sports</button>
+        <button class="tab-btn" data-cat="Supercar">Supercar</button>
+        <button class="tab-btn" data-cat="Hypercar">Hypercar</button>
+        <button class="tab-btn" data-cat="SUV">SUV</button>
+      </div>
+      <div class="credits-pill glass">
+        <span>CR</span>
+        <span id="garage-credits">150,000</span>
+      </div>
+    </div>
+
+    <div class="garage-main">
+      <div class="garage-panel glass">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div class="cat" id="g-car-cat" style="font-size:10px;color:#00f5d4;">SPORTS</div>
+            <h3 id="g-car-name" style="font-size:17px;font-weight:900;">Apex GT-86</h3>
+          </div>
+          <button id="btn-car-action" class="btn btn-accent">SELECTED</button>
+        </div>
+        <div class="car-list-scroll" id="garage-car-list"></div>
+
+        <div class="cust-section">
+          <h4>Paint Color</h4>
+          <div class="swatch-row" id="paint-swatches"></div>
+        </div>
+
+        <div class="cust-section">
+          <h4>Paint Finish</h4>
+          <div class="cat-tabs" id="finish-tabs"></div>
+        </div>
+
+        <div class="cust-section">
+          <h4>Wheels &amp; Rim Color</h4>
+          <div class="cat-tabs" id="wheel-tabs" style="margin-bottom:6px;"></div>
+          <div class="swatch-row" id="rim-swatches"></div>
+        </div>
+
+        <div class="cust-section">
+          <h4>Spoiler / Aero</h4>
+          <div class="cat-tabs" id="spoiler-tabs"></div>
+        </div>
+
+        <div class="cust-section">
+          <h4>Performance Upgrades</h4>
+          <div id="upgrade-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- IN-GAME HUD -->
+  <div id="hud" class="hidden">
+    <div class="hud-top">
+      <div class="hud-left-top">
+        <canvas id="minimap" width="160" height="160" class="interactive"></canvas>
+        <div class="mode-pill glass">
+          <div id="hud-mode-label" style="color:#00f5d4;font-size:11px;">FREE DRIVE</div>
+          <div id="hud-mode-stat" style="font-size:15px;">Explore World</div>
+        </div>
+      </div>
+
+      <div class="hud-right-top interactive">
+        <div class="mode-pill glass" id="fps-pill" style="font-size:11px;">60 FPS</div>
+        <button id="btn-cam" class="icon-btn" title="Switch Camera (C)">CAM</button>
+        <button id="btn-reset-car" class="icon-btn" title="Reset Car (R)">RST</button>
+        <button id="btn-pause" class="icon-btn" title="Pause">II</button>
+      </div>
+    </div>
+
+    <div class="hud-center-banner">
+      <div id="countdown-text"></div>
+      <div id="drift-popup"></div>
+    </div>
+
+    <div class="hud-bottom">
+      <!-- Steering -->
+      <div class="interactive">
+        <div class="steer-pad" id="steer-buttons-pad">
+          <button class="ctrl-btn" id="btn-left">◀</button>
+          <button class="ctrl-btn" id="btn-right">▶</button>
+        </div>
+        <div id="steer-wheel-pad" class="hidden">STEER</div>
+      </div>
+
+      <!-- Speedometer -->
+      <div class="speedo-card glass">
+        <div class="speed-val" id="hud-speed">0</div>
+        <div class="speed-unit">KM/H • <span id="hud-cam-name">CHASE</span></div>
+        <div class="gear-badge" id="hud-gear">1</div>
+        <div class="bar-track"><div class="bar-fill-rpm" id="hud-rpm-bar"></div></div>
+        <div class="bar-track"><div class="bar-fill-nos" id="hud-nos-bar"></div></div>
+      </div>
+
+      <!-- Pedals -->
+      <div class="pedals-pad interactive">
+        <div class="pedal-col">
+          <button class="pedal-btn pedal-nitro" id="btn-nitro">NITRO</button>
+          <button class="pedal-btn" id="btn-drift">DRIFT</button>
+        </div>
+        <button class="pedal-btn pedal-brake" id="btn-brake">BRAKE<br><span style="font-size:9px;">REV</span></button>
+        <button class="pedal-btn pedal-gas" id="btn-gas">GAS</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAUSE MODAL -->
+  <div id="pause-modal" class="modal-backdrop hidden">
+    <div class="modal-card glass">
+      <h2>PAUSED</h2>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <button id="btn-resume" class="btn btn-accent">RESUME</button>
+        <button id="btn-pause-settings" class="btn">GRAPHICS &amp; WEATHER SETTINGS</button>
+        <button id="btn-restart-mode" class="btn">RESTART MODE</button>
+        <button id="btn-exit-menu" class="btn btn-warn">EXIT TO MAIN MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settings-modal" class="modal-backdrop hidden">
+    <div class="modal-card glass">
+      <h2>SETTINGS</h2>
+      <div class="setting-row">
+        <span>Graphics Quality (6GB RAM Opt.)</span>
+        <select id="set-quality">
+          <option value="low">Low (Max Battery)</option>
+          <option value="medium">Medium</option>
+          <option value="high">High (Recommended)</option>
+          <option value="ultra">Ultra</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <span>Steering Control</span>
+        <select id="set-steer">
+          <option value="buttons">Left / Right Buttons</option>
+          <option value="wheel">Virtual Steering Pad</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <span>Weather</span>
+        <select id="set-weather">
+          <option value="clear">Clear Sky</option>
+          <option value="overcast">Overcast</option>
+          <option value="rain">Rain (Wet Reflections)</option>
+          <option value="storm">Thunderstorm</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <span>Time of Day</span>
+        <select id="set-time">
+          <option value="auto">Auto Day/Night Cycle</option>
+          <option value="9">Morning (09:00)</option>
+          <option value="14">Afternoon (14:00)</option>
+          <option value="18.5">Sunset (18:30)</option>
+          <option value="23">Midnight (23:00)</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <span>Engine &amp; SFX Audio</span>
+        <select id="set-sound">
+          <option value="on">On</option>
+          <option value="off">Muted</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <span>Show FPS Counter</span>
+        <select id="set-fps">
+          <option value="on">On</option>
+          <option value="off">Off</option>
+        </select>
+      </div>
+      <div style="margin-top:16px;text-align:right;">
+        <button id="btn-close-settings" class="btn btn-accent">DONE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FINISH SUMMARY MODAL -->
+  <div id="finish-modal" class="modal-backdrop hidden">
+    <div class="modal-card glass" style="text-align:center;">
+      <h2 id="finish-title" style="color:#00f5d4;">FINISH!</h2>
+      <p id="finish-sub" style="color:#cbd5e1;margin-bottom:10px;"></p>
+      <div style="font-size:20px;font-weight:900;color:#fbbf24;margin-bottom:16px;" id="finish-reward">+25,000 CR</div>
+      <div style="display:flex;gap:10px;justify-content:center;">
+        <button id="btn-finish-retry" class="btn btn-accent">PLAY AGAIN</button>
+        <button id="btn-finish-menu" class="btn">MAIN MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
